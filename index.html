@@ -451,7 +451,12 @@ function show(view) {
   $("#tab-los").setAttribute("aria-selected", String(!org));
   $("#tab-auslosen").setAttribute("aria-selected", String(org));
 }
-function route() { show(location.hash.replace("#", "") === "auslosen" ? "auslosen" : "los"); }
+/* Organisator-Modus: nur wer die Seite einmal mit #auslosen öffnet, sieht den Auslosen-Bereich.
+   Alle anderen sehen ausschließlich "Los aufdecken". Das ist ein Versteck, kein Schutz: Wer #auslosen kennt, kann es öffnen. */
+if (location.hash === "#auslosen") store.set("wichtel.admin", "1");
+const admin = store.get("wichtel.admin") === "1" || location.hash === "#auslosen";
+$(".tabs").hidden = !admin;
+function route() { show(admin && location.hash.replace("#", "") === "auslosen" ? "auslosen" : "los"); }
 function go(view) { show(view); try { location.hash = view; } catch (e) {} }
 $("#tab-los").addEventListener("click", () => go("los"));
 $("#tab-auslosen").addEventListener("click", () => go("auslosen"));
@@ -550,7 +555,7 @@ $("#site-link").addEventListener("input", () => { saveOrg(); renderPins(); });
 let current = null; // { token, names, pins, title, budget, date }
 function message(i) {
   const link = $("#site-link").value.trim();
-  const where = link ? "Öffne " + link + " und wähle „Mein Los“." : "Öffne die Wichtel-Seite und wähle „Mein Los“.";
+  const where = link ? "Öffne " + link + "." : "Öffne die Wichtel-Seite.";
   const bits = [];
   if (current.budget) bits.push("Budget " + current.budget);
   if (current.date) bits.push("Übergabe " + current.date);
